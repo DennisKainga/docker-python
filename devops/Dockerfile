@@ -31,6 +31,35 @@ RUN set -ex && \
     mkdir -p ${USER_HOME} && \
     chown -R ${USER_ID}:${GROUP_ID} ${USER_HOME}
 
+
+
+# -------------------------------------------------------------------------------
+# Set PATH to include the user's local Python binary directory (~/.local/bin)
+# -------------------------------------------------------------------------------
+# When installing Python packages using pip without root privileges inside the 
+# container, binaries (like `virtualenv`) are placed in the user's local binary 
+# directory, typically at `/home/<username>/.local/bin`. By default, this directory 
+# is not included in the PATH, which means commands installed there cannot be 
+# executed directly from the shell.
+#
+# In this Dockerfile, we create a non-root user (`kainga`) to run development 
+# tasks securely. Pip will therefore default to installing packages in the user's 
+# home directory, not system-wide. To ensure the container can execute binaries 
+# like `virtualenv` without specifying the full path, we explicitly prepend 
+# the user's local binary directory to the PATH environment variable.
+#
+# This step ensures:
+#  1. All scripts and commands installed by pip in user mode are immediately 
+#     available in the shell.
+#  2. The container remains secure by running as a non-root user.
+#  3. No confusion or errors occur when running commands like `virtualenv` or any 
+#     other pip-installed executable that would otherwise be "not found".
+#
+# Note: Using a system-wide installation of virtualenv is an alternative, but 
+# adding the user's local bin directory to PATH maintains consistency with a 
+# development workflow where non-root package installs are preferred.
+ENV PATH=$USER_HOME/.local/bin:$PATH
+
 USER ${USERNAME}
 
 # We do docker for "dummies" XD to keep the container running tailing dev null
