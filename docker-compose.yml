@@ -1,0 +1,20 @@
+services:
+  python:
+    build:
+      context: ./devops/
+      dockerfile: Dockerfile
+      args:
+        USER_ID: ${UID:-1000}
+        GROUP_ID: ${GID:-1000}
+        USERNAME: ${USER:-kainga}
+    container_name: python-container
+    volumes:
+      - .:/app
+    ports:
+      - "8000:8000"
+    networks:
+      - python-net
+
+networks:
+  python-net:
+    driver: bridge
