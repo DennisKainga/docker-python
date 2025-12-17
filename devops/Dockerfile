@@ -10,6 +10,10 @@ WORKDIR /app
 COPY ./start-container /usr/local/bin/start-container
 RUN chmod +x /usr/local/bin/start-container
 
+COPY ./pip-wrapper.sh /usr/local/bin/pip
+
+RUN chmod +x /usr/local/bin/pip
+
 #Allow user to fail fast and safe
 RUN set -ex && \ 
 
@@ -60,7 +64,16 @@ RUN set -ex && \
 # development workflow where non-root package installs are preferred.
 ENV PATH=$USER_HOME/.local/bin:$PATH
 
-USER ${USERNAME}
 
+
+USER ${USERNAME}
 # We do docker for "dummies" XD to keep the container running tailing dev null
+
+COPY ./requirements.txt /app
+
+# RUN pip install -r requirement.txt
+
+RUN python -m pip install -r requirements.txt
+
+
 ENTRYPOINT ["/usr/local/bin/start-container"]

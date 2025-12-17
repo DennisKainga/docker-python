@@ -2,4 +2,10 @@
 set -e
 
 # keep container alive
-exec tail -f /dev/null
+# exec tail -f /dev/null
+
+python manage.py makemigrations
+python manage.py migrate
+
+
+exec python manage.py runserver 0.0.0.0:8000
